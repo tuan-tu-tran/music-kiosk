@@ -17,3 +17,11 @@ The list of songs is fixed and each record defines:
 - the song name
 - a url pointing to the audio file
 - a url pointing to a thumbnail
+
+## Install on iPhone
+
+Deploy the app to a site served over HTTPS, then open it in Safari on the iPhone. Tap **Share** → **Add to Home Screen**, keep **Open as Web App** enabled if that option appears, and tap **Add**. Launch **Music Kiosk** from the Home Screen for a standalone, full-screen app experience.
+
+The app shell and thumbnails are cached for offline loading. Song audio is not cached and requires a network connection.
+
+To lock the iPhone to the player, enable **Guided Access** in **Settings** → **Accessibility** → **Guided Access**. Open Music Kiosk, triple-click the Side button (or Home button on older iPhones), then tap **Start**. Guided Access is an iOS feature and is not enabled by installing the PWA.

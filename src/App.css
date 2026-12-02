@@ -1,6 +1,9 @@
 .app {
   width: 100%;
-  padding: 24px;
+  padding:
+    calc(24px + env(safe-area-inset-top, 0px))
+    24px
+    calc(24px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
@@ -74,7 +77,10 @@
 
 @media (max-width: 480px) {
   .app {
-    padding: 16px;
+    padding:
+      calc(16px + env(safe-area-inset-top, 0px))
+      16px
+      calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   .playlist-grid {
