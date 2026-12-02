@@ -1,54 +1,34 @@
 import { Song } from './Song'
+import audio01 from './assets/tracks/audio/01.wav?url'
+import audio02 from './assets/tracks/audio/02.wav?url'
+import audio03 from './assets/tracks/audio/03.wav?url'
+import audio04 from './assets/tracks/audio/04.wav?url'
+import audio05 from './assets/tracks/audio/05.wav?url'
+import audio06 from './assets/tracks/audio/06.wav?url'
+import audio07 from './assets/tracks/audio/07.wav?url'
+import audio08 from './assets/tracks/audio/08.wav?url'
+import audio09 from './assets/tracks/audio/09.wav?url'
+import audio10 from './assets/tracks/audio/10.wav?url'
+import thumbnail01 from './assets/tracks/thumbnails/01.png?url'
+import thumbnail02 from './assets/tracks/thumbnails/02.png?url'
+import thumbnail03 from './assets/tracks/thumbnails/03.png?url'
+import thumbnail04 from './assets/tracks/thumbnails/04.png?url'
+import thumbnail05 from './assets/tracks/thumbnails/05.png?url'
+import thumbnail06 from './assets/tracks/thumbnails/06.png?url'
+import thumbnail07 from './assets/tracks/thumbnails/07.png?url'
+import thumbnail08 from './assets/tracks/thumbnails/08.png?url'
+import thumbnail09 from './assets/tracks/thumbnails/09.png?url'
+import thumbnail10 from './assets/tracks/thumbnails/10.png?url'
 
 export const songs: Song[] = [
-  new Song(
-    'Moonlit Carousel',
-    'https://example.com/audio/moonlit-carousel.mp3',
-    'https://example.com/thumbnails/moonlit-carousel.jpg',
-  ),
-  new Song(
-    'Paper Planets',
-    'https://example.com/audio/paper-planets.mp3',
-    'https://example.com/thumbnails/paper-planets.jpg',
-  ),
-  new Song(
-    'Citrus Skies',
-    'https://example.com/audio/citrus-skies.mp3',
-    'https://example.com/thumbnails/citrus-skies.jpg',
-  ),
-  new Song(
-    'Little Lanterns',
-    'https://example.com/audio/little-lanterns.mp3',
-    'https://example.com/thumbnails/little-lanterns.jpg',
-  ),
-  new Song(
-    'Cloudberry Parade',
-    'https://example.com/audio/cloudberry-parade.mp3',
-    'https://example.com/thumbnails/cloudberry-parade.jpg',
-  ),
-  new Song(
-    'Dancing Raindrops',
-    'https://example.com/audio/dancing-raindrops.mp3',
-    'https://example.com/thumbnails/dancing-raindrops.jpg',
-  ),
-  new Song(
-    'Velvet Sunbeam',
-    'https://example.com/audio/velvet-sunbeam.mp3',
-    'https://example.com/thumbnails/velvet-sunbeam.jpg',
-  ),
-  new Song(
-    'Marshmallow Moon',
-    'https://example.com/audio/marshmallow-moon.mp3',
-    'https://example.com/thumbnails/marshmallow-moon.jpg',
-  ),
-  new Song(
-    'Tiny Treetop Train',
-    'https://example.com/audio/tiny-treetop-train.mp3',
-    'https://example.com/thumbnails/tiny-treetop-train.jpg',
-  ),
-  new Song(
-    'Stardust Picnic',
-    'https://example.com/audio/stardust-picnic.mp3',
-    'https://example.com/thumbnails/stardust-picnic.jpg',
-  ),
+  new Song('Moonlit Carousel', audio01, thumbnail01),
+  new Song('Paper Planets', audio02, thumbnail02),
+  new Song('Citrus Skies', audio03, thumbnail03),
+  new Song('Little Lanterns', audio04, thumbnail04),
+  new Song('Cloudberry Parade', audio05, thumbnail05),
+  new Song('Dancing Raindrops', audio06, thumbnail06),
+  new Song('Velvet Sunbeam', audio07, thumbnail07),
+  new Song('Marshmallow Moon', audio08, thumbnail08),
+  new Song('Tiny Treetop Train', audio09, thumbnail09),
+  new Song('Stardust Picnic', audio10, thumbnail10),
 ]
