@@ -37,7 +37,7 @@ jobs:
       - name: Add Halloween track
         run: |
           python playlist-builder/playlist_builder.py add \
-            --url "https://youtu.be/_BqXIky_lfU?feature=shared" \
+            --url "https://www.youtube.com/watch?v=_BqXIky_lfU" \
             --slug halloween \
             --name Halloween
 
