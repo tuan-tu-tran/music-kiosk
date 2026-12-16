@@ -44,7 +44,13 @@ npm run dev
 
 Run `npm run build` or `npm run lint` from `frontend/` to build or lint the app. Matching tasks are available in VS Code when the repository root is open.
 
-The `playlist-builder/` folder is reserved for a future Python script.
+The interactive playlist builder is in `playlist-builder/`. From the repository root, run:
+
+```sh
+python playlist-builder/playlist_builder.py
+```
+
+Or launch the **Playlist builder** task in VS Code.
 
 ### VSCode tasks
 
@@ -54,7 +60,19 @@ Open the repository root in VS Code to use the tasks in `.vscode/tasks.json`. Ru
 - **Frontend: build** - create a production build. This is the default build task, so it can also be run with **Terminal** → **Run Build Task** or `Ctrl+Shift+B`.
 - **Frontend: lint** - lint the frontend code.
 - **Frontend: preview** - serve the production build locally for preview.
+- **Playlist builder** - manage tracks in `frontend/public/tracks/tracks.json`.
 
 ## Playlist builder
 
-In the `playlist-builder` folder, there's a Python script to build the playlist.
+The `playlist-builder/` script is an interactive console app that manages the tracks in
+`frontend/public/tracks/tracks.json`.
+It first asks to select an action:
+- either delete a track
+- or add a track
+
+If the user selects delete, the script lists the track names with index numbers and asks which track
+to delete. It removes that track from the JSON file and deletes its local media files unless another
+track still uses them. Then it returns to the main menu. Enter `0` at the track prompt to cancel
+deletion.
+
+Adding tracks is not supported yet.

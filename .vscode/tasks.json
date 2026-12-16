@@ -32,6 +32,20 @@
       "script": "preview",
       "path": "frontend",
       "problemMatcher": []
+    },
+    {
+      "label": "Playlist builder",
+      "type": "shell",
+      "command": "python",
+      "args": ["playlist-builder/playlist_builder.py"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
     }
   ]
 }
