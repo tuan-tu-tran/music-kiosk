@@ -25,3 +25,26 @@ Deploy the app to a site served over HTTPS, then open it in Safari on the iPhone
 The app shell and thumbnails are cached for offline loading. Song audio is not cached and requires a network connection.
 
 To lock the iPhone to the player, enable **Guided Access** in **Settings** → **Accessibility** → **Guided Access**. Open Music Kiosk, triple-click the Side button (or Home button on older iPhones), then tap **Start**. Guided Access is an iOS feature and is not enabled by installing the PWA.
+
+## Development
+
+The web app and its tooling are in `frontend/`. From the repository root, install dependencies and start the development server with:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Run `npm run build` or `npm run lint` from `frontend/` to build or lint the app. Matching tasks are available in VS Code when the repository root is open.
+
+The `playlist-builder/` folder is reserved for a future Python script.
+
+### VSCode tasks
+
+Open the repository root in VS Code to use the tasks in `.vscode/tasks.json`. Run **Terminal** → **Run Task**, then choose one of:
+
+- **Frontend: dev** - start the Vite development server.
+- **Frontend: build** - create a production build. This is the default build task, so it can also be run with **Terminal** → **Run Build Task** or `Ctrl+Shift+B`.
+- **Frontend: lint** - lint the frontend code.
+- **Frontend: preview** - serve the production build locally for preview.
