@@ -53,10 +53,26 @@ npm run dev
 
 Run `npm run build` or `npm run lint` from `frontend/` to build or lint the app. Matching tasks are available in VS Code when the repository root is open.
 
-The interactive playlist builder is in `playlist-builder/`. From the repository root, run:
+The playlist builder is in `playlist-builder/`. Install its Python dependency and ensure
+`ffmpeg` is installed and available on `PATH`:
+
+```sh
+python -m pip install -r playlist-builder/requirements.txt
+```
+
+Run the interactive playlist builder from the repository root:
 
 ```sh
 python playlist-builder/playlist_builder.py
+```
+
+To add a track without prompts, supply its YouTube URL and filename slug. The display
+name is optional and defaults to the YouTube video title:
+
+```sh
+python playlist-builder/playlist_builder.py add \
+  --url "https://www.youtube.com/watch?v=VIDEO_ID" \
+  --slug "track-slug"
 ```
 
 Or launch the **Playlist builder** task in VS Code.
@@ -73,9 +89,8 @@ Open the repository root in VS Code to use the tasks in `.vscode/tasks.json`. Ru
 
 ## Playlist builder
 
-The `playlist-builder/` script is an interactive console app that manages the tracks in
-`frontend/public/tracks/tracks.json`.
-It first asks to select an action:
+The `playlist-builder/` script manages the tracks in `frontend/public/tracks/tracks.json`.
+Run it without arguments for the interactive menu, which asks to select an action:
 - either delete a track
 - or add a track
 
@@ -84,12 +99,12 @@ to delete. It removes that track from the JSON file and deletes its local media 
 track still uses them. Then it returns to the main menu. Enter `0` at the track prompt to cancel
 deletion.
 
-If the user selects add, the script asks for:
+If the user selects add interactively, the script asks for:
 - a YouTube video URL
 - whether to use the video's title as the track name or enter a different name
 - a filename slug containing only letters, numbers, hyphens, or underscores
 
-The script uses the bundled `yt-dlp.exe` to download MP3 audio and a PNG thumbnail.
+The script uses the Python `yt-dlp` package to download MP3 audio and a PNG thumbnail.
 The files are saved as `audio/<slug>.mp3` and `thumbnails/<slug>.png` and the track
 is added to `frontend/public/tracks/tracks.json`. MP3 extraction requires ffmpeg to
 be available to yt-dlp. If either filename already exists or the slug is already
