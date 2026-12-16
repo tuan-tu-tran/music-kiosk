@@ -28,5 +28,10 @@
     "name": "Une souris verte",
     "audioUrl": "audio/souris-verte.mp3",
     "thumbnailUrl": "thumbnails/souris-verte.png"
+  },
+  {
+    "name": "Halloween",
+    "audioUrl": "audio/halloween.mp3",
+    "thumbnailUrl": "thumbnails/halloween.png"
   }
 ]
