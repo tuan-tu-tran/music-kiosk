@@ -1,5 +1,7 @@
 import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -9,7 +11,9 @@ from urllib.parse import unquote, urlsplit
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 TRACKS_DIR = REPOSITORY_ROOT / "frontend" / "public" / "tracks"
 PLAYLIST_FILE = TRACKS_DIR / "tracks.json"
+YT_DLP_EXECUTABLE = Path(__file__).resolve().parent / "yt-dlp.exe"
 MEDIA_URL_FIELDS = ("audioUrl", "thumbnailUrl")
+SLUG_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}\Z")
 
 
 class PlaylistError(Exception):
@@ -127,6 +131,164 @@ def write_tracks(playlist_file: Path, tracks: list[dict[str, str]]) -> None:
         raise PlaylistError(f"Could not update {playlist_file}: {error}") from error
 
 
+def validate_youtube_url(video_url: str) -> None:
+    try:
+        parsed_url = urlsplit(video_url)
+        hostname = parsed_url.hostname
+    except ValueError as error:
+        raise PlaylistError("Enter a valid YouTube video URL.") from error
+
+    if (
+        parsed_url.scheme not in ("http", "https")
+        or parsed_url.username is not None
+        or parsed_url.password is not None
+        or hostname is None
+        or not (
+            hostname == "youtube.com"
+            or hostname.endswith(".youtube.com")
+            or hostname == "youtu.be"
+        )
+    ):
+        raise PlaylistError("Enter a valid YouTube video URL.")
+
+
+def get_video_title(video_url: str) -> str:
+    validate_youtube_url(video_url)
+    result = run_ytdlp(["--no-playlist", "--get-title", video_url])
+    title = " ".join(result.stdout.splitlines()).strip()
+    if not title:
+        raise PlaylistError("yt-dlp did not return a video title.")
+    return title
+
+
+def run_ytdlp(arguments: list[str]) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(
+            [str(YT_DLP_EXECUTABLE), *arguments],
+            check=True,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+    except FileNotFoundError as error:
+        raise PlaylistError(f"Could not find yt-dlp executable at {YT_DLP_EXECUTABLE}.") from error
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").strip()
+        message = f"yt-dlp failed with exit code {error.returncode}"
+        if detail:
+            message += f": {detail}"
+        raise PlaylistError(message) from error
+    except OSError as error:
+        raise PlaylistError(f"Could not run yt-dlp: {error}") from error
+
+
+def add_track(
+    video_url: str,
+    slug: str,
+    name: str,
+    playlist_file: Path | None = None,
+    tracks_dir: Path | None = None,
+) -> str:
+    playlist_file = PLAYLIST_FILE if playlist_file is None else playlist_file
+    tracks_dir = TRACKS_DIR if tracks_dir is None else tracks_dir
+    validate_youtube_url(video_url)
+    if not SLUG_PATTERN.fullmatch(slug):
+        raise PlaylistError(
+            "The filename slug must start with a letter or number and contain only "
+            "letters, numbers, hyphens, or underscores (up to 100 characters)."
+        )
+    name = name.strip()
+    if not name:
+        raise PlaylistError("The track name cannot be empty.")
+
+    tracks = load_tracks(playlist_file)
+    audio_path = tracks_dir / "audio" / f"{slug}.mp3"
+    thumbnail_path = tracks_dir / "thumbnails" / f"{slug}.png"
+    targets = (audio_path, thumbnail_path)
+    tracks_root = tracks_dir.resolve()
+    for target in targets:
+        try:
+            target.resolve().relative_to(tracks_root)
+        except ValueError as error:
+            raise PlaylistError(f"Media target is outside the tracks directory: {target}") from error
+        if target.exists() or target.is_symlink():
+            raise PlaylistError(f"A file already exists for the slug '{slug}'.")
+
+    target_keys = {target.resolve() for target in targets}
+    for track in tracks:
+        for field in MEDIA_URL_FIELDS:
+            media_path = resolve_media_path(tracks_dir, track[field])
+            if media_path is not None and media_path.resolve() in target_keys:
+                raise PlaylistError(f"The slug '{slug}' is already used by another track.")
+
+    added_media: list[Path] = []
+    added_track = {
+        "name": name,
+        "audioUrl": f"audio/{slug}.mp3",
+        "thumbnailUrl": f"thumbnails/{slug}.png",
+    }
+    try:
+        with tempfile.TemporaryDirectory(prefix=".playlist-builder-", dir=tracks_dir) as temporary_dir:
+            output_template = Path(temporary_dir) / f"{slug}.%(ext)s"
+            run_ytdlp(
+                [
+                    "--no-playlist",
+                    "--extract-audio",
+                    "--audio-format",
+                    "mp3",
+                    "--write-thumbnail",
+                    "--convert-thumbnails",
+                    "png",
+                    "--output",
+                    str(output_template),
+                    video_url,
+                ]
+            )
+
+            staged_audio = Path(temporary_dir) / f"{slug}.mp3"
+            staged_thumbnail = Path(temporary_dir) / f"{slug}.png"
+            for media_file in (staged_audio, staged_thumbnail):
+                if not media_file.is_file() or media_file.stat().st_size == 0:
+                    raise PlaylistError(f"yt-dlp did not produce the expected file: {media_file.name}")
+
+            for staged_file, target in zip((staged_audio, staged_thumbnail), targets):
+                os.rename(staged_file, target)
+                added_media.append(target)
+
+        tracks.append(added_track)
+        write_tracks(playlist_file, tracks)
+    except (OSError, PlaylistError) as error:
+        verification_error = None
+        try:
+            if added_track in load_tracks(playlist_file):
+                added_media.clear()
+        except (OSError, PlaylistError) as error_while_verifying:
+            verification_error = error_while_verifying
+
+        cleanup_errors = []
+        for media_file in added_media:
+            try:
+                media_file.unlink()
+            except OSError as cleanup_error:
+                cleanup_errors.append(f"{media_file}: {cleanup_error}")
+
+        message = str(error)
+        if verification_error is not None:
+            message += f"; could not verify playlist state: {verification_error}"
+        if cleanup_errors:
+            message += "; could not remove added media: " + "; ".join(cleanup_errors)
+        if (
+            isinstance(error, PlaylistError)
+            and verification_error is None
+            and not cleanup_errors
+        ):
+            raise
+        raise PlaylistError(f"Could not add track: {message}") from error
+
+    return name
+
+
 def delete_track(
     track_index: int,
     playlist_file: Path | None = None,
@@ -202,6 +364,28 @@ def delete_track_action() -> None:
         print(f"Error: {error}", file=sys.stderr)
 
 
+def add_track_action() -> None:
+    try:
+        video_url = input("Enter a YouTube video URL: ").strip()
+        if not video_url:
+            print("A YouTube video URL is required.")
+            return
+
+        title = get_video_title(video_url)
+        entered_name = input(
+            f"Track name [{title}] (press Enter to use the video title): "
+        ).strip()
+        name = entered_name or title
+        slug = input("Enter a filename slug (letters, numbers, hyphens, underscores): ").strip()
+
+        added_name = add_track(video_url, slug, name)
+        print(f'Added "{added_name}" to the playlist.')
+    except EOFError:
+        print("\nAdding track cancelled.")
+    except (OSError, PlaylistError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+
+
 def main() -> int:
     while True:
         print("\nPlaylist builder")
@@ -218,7 +402,7 @@ def main() -> int:
         if selection == "1":
             delete_track_action()
         elif selection == "2":
-            print("Adding tracks is not supported yet.")
+            add_track_action()
         elif selection == "3":
             return 0
         else:

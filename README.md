@@ -75,4 +75,13 @@ to delete. It removes that track from the JSON file and deletes its local media 
 track still uses them. Then it returns to the main menu. Enter `0` at the track prompt to cancel
 deletion.
 
-Adding tracks is not supported yet.
+If the user selects add, the script asks for:
+- a YouTube video URL
+- whether to use the video's title as the track name or enter a different name
+- a filename slug containing only letters, numbers, hyphens, or underscores
+
+The script uses the bundled `yt-dlp.exe` to download MP3 audio and a PNG thumbnail.
+The files are saved as `audio/<slug>.mp3` and `thumbnails/<slug>.png` and the track
+is added to `frontend/public/tracks/tracks.json`. MP3 extraction requires ffmpeg to
+be available to yt-dlp. If either filename already exists or the slug is already
+used by another track, the script reports the collision without replacing files.
