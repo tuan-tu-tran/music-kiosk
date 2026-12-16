@@ -20,6 +20,24 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install playlist builder dependencies
+        run: |
+          python -m pip install -r playlist-builder/requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Add Halloween track
+        run: |
+          python playlist-builder/playlist_builder.py add \
+            --url "https://youtu.be/_BqXIky_lfU?feature=shared" \
+            --slug halloween \
+            --name Halloween
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
