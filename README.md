@@ -24,11 +24,20 @@ contains:
 Audio and thumbnail URLs are relative to the JSON file and point to files in the
 same `frontend/public/tracks/` directory tree.
 
+### Publish to GitHub Pages
+
+The GitHub Actions workflow publishes the frontend to
+[https://tuan-tu-tran.github.io/music-kiosk/](https://tuan-tu-tran.github.io/music-kiosk/)
+when changes are pushed to `main`. To enable publishing, open the repository's
+**Settings** → **Pages** and set **Build and deployment** → **Source** to
+**GitHub Actions**. You can also start a deployment manually from the workflow
+in the repository's **Actions** tab.
+
 ### Install on iPhone
 
-Deploy the app to a site served over HTTPS, then open it in Safari on the iPhone. Tap **Share** → **Add to Home Screen**, keep **Open as Web App** enabled if that option appears, and tap **Add**. Launch **Music Kiosk** from the Home Screen for a standalone, full-screen app experience.
+Open the published site in Safari on the iPhone. Tap **Share** → **Add to Home Screen**, keep **Open as Web App** enabled if that option appears, and tap **Add**. Launch **Music Kiosk** from the Home Screen for a standalone, full-screen app experience.
 
-The app shell and thumbnails are cached for offline loading. Song audio is not cached and requires a network connection.
+The app shell, thumbnails, and song audio are precached for offline loading. Audio is also cached at runtime by the PWA so newly added or rebuilt track files remain available while offline.
 
 To lock the iPhone to the player, enable **Guided Access** in **Settings** → **Accessibility** → **Guided Access**. Open Music Kiosk, triple-click the Side button (or Home button on older iPhones), then tap **Start**. Guided Access is an iOS feature and is not enabled by installing the PWA.
 

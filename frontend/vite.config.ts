@@ -39,7 +39,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,json,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,json,png,svg,webmanifest,mp3}'],
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         globIgnores: [
           '**/manifest.webmanifest',
           '**/pwa-icon-192.png',
@@ -47,8 +48,17 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
-            urlPattern: /\.wav$/i,
-            handler: 'NetworkOnly',
+            urlPattern: /\.(mp3|wav)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'track-audio',
+              expiration: {
+                maxEntries: 100,
+              },
+              cacheableResponse: {
+                statuses: [200],
+              },
+            },
           },
         ],
       },
