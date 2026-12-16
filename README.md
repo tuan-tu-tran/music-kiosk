@@ -5,6 +5,8 @@ I can give the phone to my toddler and be assured that she'll be locked into tha
 and cannot switch to any other app.
 But still, she can select the song she wants to listen to, out of a predefined list of songs.
 
+## Web application
+
 More specifically:
 - it's progressive web app to be run on an iPhone
 - I can activate the IOS kiosk mode a.k.a the guided access
@@ -13,12 +15,16 @@ More specifically:
 - songs are displayed as thumbnail cards; tapping a card starts playback, pauses it, or resumes it.
 - a green card frame indicates playback, an orange frame indicates a paused song, and a finished song is deselected.
 
-The list of songs is fixed and each record defines:
+The list of songs is defined in `frontend/public/tracks/tracks.json`. Each record
+contains:
 - the song name
 - a url pointing to the audio file
 - a url pointing to a thumbnail
 
-## Install on iPhone
+Audio and thumbnail URLs are relative to the JSON file and point to files in the
+same `frontend/public/tracks/` directory tree.
+
+### Install on iPhone
 
 Deploy the app to a site served over HTTPS, then open it in Safari on the iPhone. Tap **Share** → **Add to Home Screen**, keep **Open as Web App** enabled if that option appears, and tap **Add**. Launch **Music Kiosk** from the Home Screen for a standalone, full-screen app experience.
 
@@ -48,3 +54,7 @@ Open the repository root in VS Code to use the tasks in `.vscode/tasks.json`. Ru
 - **Frontend: build** - create a production build. This is the default build task, so it can also be run with **Terminal** → **Run Build Task** or `Ctrl+Shift+B`.
 - **Frontend: lint** - lint the frontend code.
 - **Frontend: preview** - serve the production build locally for preview.
+
+## Playlist builder
+
+In the `playlist-builder` folder, there's a Python script to build the playlist.

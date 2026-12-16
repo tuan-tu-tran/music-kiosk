@@ -39,7 +39,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,json,png,svg,webmanifest}'],
         globIgnores: [
           '**/manifest.webmanifest',
           '**/pwa-icon-192.png',
