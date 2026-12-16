@@ -1,52 +1,32 @@
 [
   {
-    "name": "Moonlit Carousel",
-    "audioUrl": "audio/01.wav",
-    "thumbnailUrl": "thumbnails/01.png"
+    "name": "La sorcière Grabouilla",
+    "audioUrl": "audio/grabouilla.mp3",
+    "thumbnailUrl": "thumbnails/grabouilla.png"
   },
   {
-    "name": "Paper Planets",
-    "audioUrl": "audio/02.wav",
-    "thumbnailUrl": "thumbnails/02.png"
+    "name": "Père Noël frappe à la porte",
+    "audioUrl": "audio/pere-noel-frappe-a-la-porte.mp3",
+    "thumbnailUrl": "thumbnails/pere-noel-frappe-a-la-porte.png"
   },
   {
-    "name": "Citrus Skies",
-    "audioUrl": "audio/03.wav",
-    "thumbnailUrl": "thumbnails/03.png"
+    "name": "Maya l'abeille",
+    "audioUrl": "audio/maya.mp3",
+    "thumbnailUrl": "thumbnails/maya.png"
   },
   {
-    "name": "Little Lanterns",
-    "audioUrl": "audio/04.wav",
-    "thumbnailUrl": "thumbnails/04.png"
+    "name": "Madame Céline",
+    "audioUrl": "audio/madame-celine.mp3",
+    "thumbnailUrl": "thumbnails/madame-celine.png"
   },
   {
-    "name": "Cloudberry Parade",
-    "audioUrl": "audio/05.wav",
-    "thumbnailUrl": "thumbnails/05.png"
+    "name": "Piroutte Cacahuète",
+    "audioUrl": "audio/pirouette.mp3",
+    "thumbnailUrl": "thumbnails/pirouette.png"
   },
   {
-    "name": "Dancing Raindrops",
-    "audioUrl": "audio/06.wav",
-    "thumbnailUrl": "thumbnails/06.png"
-  },
-  {
-    "name": "Velvet Sunbeam",
-    "audioUrl": "audio/07.wav",
-    "thumbnailUrl": "thumbnails/07.png"
-  },
-  {
-    "name": "Marshmallow Moon",
-    "audioUrl": "audio/08.wav",
-    "thumbnailUrl": "thumbnails/08.png"
-  },
-  {
-    "name": "Tiny Treetop Train",
-    "audioUrl": "audio/09.wav",
-    "thumbnailUrl": "thumbnails/09.png"
-  },
-  {
-    "name": "Stardust Picnic",
-    "audioUrl": "audio/10.wav",
-    "thumbnailUrl": "thumbnails/10.png"
+    "name": "Une souris verte",
+    "audioUrl": "audio/souris-verte.mp3",
+    "thumbnailUrl": "thumbnails/souris-verte.png"
   }
 ]
