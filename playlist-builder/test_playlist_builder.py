@@ -155,6 +155,84 @@ class AddTrackTests(unittest.TestCase):
         self.assertFalse((self.tracks_dir / "thumbnails/new-track.png").exists())
         self.assertEqual(json.loads(self.playlist_file.read_text(encoding="utf-8")), [])
 
+    def test_batch_add_command_adds_track_without_prompting(self) -> None:
+        with (
+            patch.object(playlist_builder, "PLAYLIST_FILE", self.playlist_file),
+            patch.object(playlist_builder, "TRACKS_DIR", self.tracks_dir),
+            patch("playlist_builder.run_ytdlp", side_effect=MenuTests.simulate_download),
+            patch("builtins.input", side_effect=AssertionError("batch mode must not prompt")),
+            redirect_stdout(StringIO()),
+        ):
+            result = main([
+                "add",
+                "--url", "https://youtu.be/example",
+                "--slug", "new-track",
+                "--name", "New track",
+            ])
+
+        self.assertEqual(result, 0)
+        self.assertEqual(
+            json.loads(self.playlist_file.read_text(encoding="utf-8")),
+            [{
+                "name": "New track",
+                "audioUrl": "audio/new-track.mp3",
+                "thumbnailUrl": "thumbnails/new-track.png",
+            }],
+        )
+        self.assertTrue((self.tracks_dir / "audio/new-track.mp3").is_file())
+        self.assertTrue((self.tracks_dir / "thumbnails/new-track.png").is_file())
+
+    def test_batch_add_command_returns_failure_without_adding_track(self) -> None:
+        errors = StringIO()
+        with (
+            patch.object(playlist_builder, "PLAYLIST_FILE", self.playlist_file),
+            patch.object(playlist_builder, "TRACKS_DIR", self.tracks_dir),
+            patch(
+                "playlist_builder.run_ytdlp",
+                side_effect=PlaylistError("yt-dlp failed: download failed"),
+            ),
+            redirect_stderr(errors),
+        ):
+            result = main([
+                "add",
+                "--url", "https://youtu.be/example",
+                "--slug", "failed-track",
+                "--name", "Failed track",
+            ])
+
+        self.assertEqual(result, 1)
+        self.assertEqual(json.loads(self.playlist_file.read_text(encoding="utf-8")), [])
+        self.assertIn("download failed", errors.getvalue())
+
+    def test_batch_add_command_defaults_name_to_video_title(self) -> None:
+        with (
+            patch.object(playlist_builder, "PLAYLIST_FILE", self.playlist_file),
+            patch.object(playlist_builder, "TRACKS_DIR", self.tracks_dir),
+            patch("playlist_builder.get_video_title", return_value="Video title"),
+            patch("playlist_builder.run_ytdlp", side_effect=MenuTests.simulate_download),
+            redirect_stdout(StringIO()),
+        ):
+            result = main([
+                "add",
+                "--url", "https://youtu.be/example",
+                "--slug", "new-track",
+            ])
+
+        self.assertEqual(result, 0)
+        tracks = json.loads(self.playlist_file.read_text(encoding="utf-8"))
+        self.assertEqual(tracks[0]["name"], "Video title")
+
+
+class YtDlpInvocationTests(unittest.TestCase):
+    def test_runs_yt_dlp_as_a_python_module(self) -> None:
+        with patch("playlist_builder.subprocess.run") as run:
+            playlist_builder.run_ytdlp(["--version"])
+
+        self.assertEqual(
+            run.call_args.args[0],
+            [playlist_builder.sys.executable, "-m", "yt_dlp", "--version"],
+        )
+
 
 class MenuTests(unittest.TestCase):
     @staticmethod
@@ -190,7 +268,7 @@ class MenuTests(unittest.TestCase):
                 patch("builtins.input", side_effect=["1", "1", "3"]),
                 redirect_stdout(output),
             ):
-                self.assertEqual(main(), 0)
+                self.assertEqual(main([]), 0)
 
             self.assertEqual(json.loads(playlist_file.read_text(encoding="utf-8")), [])
             self.assertFalse(audio_file.exists())
@@ -217,7 +295,7 @@ class MenuTests(unittest.TestCase):
                 patch("playlist_builder.run_ytdlp", side_effect=self.simulate_download),
                 redirect_stdout(output),
             ):
-                self.assertEqual(main(), 0)
+                self.assertEqual(main([]), 0)
 
             tracks = json.loads(playlist_file.read_text(encoding="utf-8"))
             self.assertEqual(
@@ -260,7 +338,7 @@ class MenuTests(unittest.TestCase):
                 patch("playlist_builder.run_ytdlp", side_effect=self.simulate_download),
                 redirect_stdout(StringIO()),
             ):
-                self.assertEqual(main(), 0)
+                self.assertEqual(main([]), 0)
 
             tracks = json.loads(playlist_file.read_text(encoding="utf-8"))
             self.assertEqual(tracks[0]["name"], "Custom name")
@@ -291,7 +369,7 @@ class MenuTests(unittest.TestCase):
                 redirect_stderr(errors),
                 redirect_stdout(StringIO()),
             ):
-                self.assertEqual(main(), 0)
+                self.assertEqual(main([]), 0)
 
             download.assert_not_called()
             self.assertEqual(existing_audio.read_bytes(), b"keep")
@@ -325,7 +403,7 @@ class MenuTests(unittest.TestCase):
                 redirect_stderr(errors),
                 redirect_stdout(StringIO()),
             ):
-                self.assertEqual(main(), 0)
+                self.assertEqual(main([]), 0)
 
             self.assertEqual(json.loads(playlist_file.read_text(encoding="utf-8")), [])
             self.assertFalse((tracks_dir / "audio/failed-track.mp3").exists())

@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import re
@@ -11,7 +12,6 @@ from urllib.parse import unquote, urlsplit
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 TRACKS_DIR = REPOSITORY_ROOT / "frontend" / "public" / "tracks"
 PLAYLIST_FILE = TRACKS_DIR / "tracks.json"
-YT_DLP_EXECUTABLE = Path(__file__).resolve().parent / "yt-dlp.exe"
 MEDIA_URL_FIELDS = ("audioUrl", "thumbnailUrl")
 SLUG_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}\Z")
 
@@ -164,15 +164,13 @@ def get_video_title(video_url: str) -> str:
 def run_ytdlp(arguments: list[str]) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(
-            [str(YT_DLP_EXECUTABLE), *arguments],
+            [sys.executable, "-m", "yt_dlp", *arguments],
             check=True,
             capture_output=True,
             text=True,
             encoding="utf-8",
             errors="replace",
         )
-    except FileNotFoundError as error:
-        raise PlaylistError(f"Could not find yt-dlp executable at {YT_DLP_EXECUTABLE}.") from error
     except subprocess.CalledProcessError as error:
         detail = (error.stderr or "").strip()
         message = f"yt-dlp failed with exit code {error.returncode}"
@@ -386,7 +384,28 @@ def add_track_action() -> None:
         print(f"Error: {error}", file=sys.stderr)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Manage the music kiosk playlist.")
+    subparsers = parser.add_subparsers(dest="command")
+    add_parser = subparsers.add_parser("add", help="Add a track without interactive prompts.")
+    add_parser.add_argument("--url", required=True, help="YouTube video URL.")
+    add_parser.add_argument("--slug", required=True, help="Filename slug for media files.")
+    add_parser.add_argument(
+        "--name",
+        help="Track name shown in the app (defaults to the YouTube video title).",
+    )
+    arguments = parser.parse_args(argv)
+
+    if arguments.command == "add":
+        try:
+            name = arguments.name or get_video_title(arguments.url)
+            added_name = add_track(arguments.url, arguments.slug, name)
+            print(f'Added "{added_name}" to the playlist.')
+            return 0
+        except (OSError, PlaylistError) as error:
+            print(f"Error: {error}", file=sys.stderr)
+            return 1
+
     while True:
         print("\nPlaylist builder")
         print("1. Delete a track")
